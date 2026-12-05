@@ -49,8 +49,6 @@
   .qv-mark strong { font-weight: 700; color: var(--teal-deep); }
   .qv-mark .ld-brand { font-family: Georgia, 'Times New Roman', serif; }
   .qv-topbar-right { min-height: 1px; } /* reserved slot for a future right-justified heading */
-  .qv-home-link { font-family: Arial, Helvetica, sans-serif; font-size: 1.05rem; color: var(--teal-dark); text-decoration: none; border-bottom: 1px solid rgba(47,107,111,0.4); }
-  .qv-home-link:hover { border-bottom-color: var(--teal-dark); }
 
   .wrap { max-width: 680px; margin: 0 auto; }
 
@@ -229,13 +227,28 @@
   }
   .btn-secondary:hover { background: var(--teal-mist); }
 
+
+  /* v1_1_0 navigation: QuVive and LinguaDepth in the header are links, "Your QuVive Plan" sits top right, footer row below. */
+  .qv-mark a { color: inherit; text-decoration: none; }
+  .qv-mark a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .qv-home-link { font-family: Arial, Helvetica, sans-serif; font-size: 1.05rem; color: var(--teal-dark); text-decoration: none; border-bottom: 1px solid rgba(47,107,111,0.4); }
+  .qv-home-link:hover { border-bottom-color: var(--teal-dark); }
+  .qv-sep { color: rgba(47,107,111,0.55); margin: 0 0.7rem; font-family: Arial, Helvetica, sans-serif; }
+  .qv-footer {
+    width: 100%; max-width: 620px; margin: 2.2rem auto 0; padding-top: 1.4rem;
+    border-top: 1px solid rgba(47,107,111,0.25);
+    text-align: center; font-family: Arial, Helvetica, sans-serif; font-size: 0.95rem; letter-spacing: 0.03em;
+  }
+  .qv-footer a { color: var(--teal-dark); font-weight: 700; text-decoration: none; }
+  .qv-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .qv-footer .qv-sep { margin: 0 0.9rem; }
 </style>
 </head>
 <body>
 <header class="qv-topbar">
   <div class="qv-topbar-inner">
-    <span class="qv-mark"><strong>QuVive</strong> <span class="ld-brand">LinguaDepth</span></span>
-    <span class="qv-topbar-right"><a class="qv-home-link" href="index.html">Home</a></span>
+    <span class="qv-mark"><strong><a href="https://quvive.com" data-exit>QuVive</a></strong> <span class="ld-brand"><a href="index.html" data-exit>LinguaDepth</a></span></span>
+    <span class="qv-topbar-right"><a class="qv-home-link" href="index.html" data-exit>Home</a><span class="qv-sep">&middot;</span><a class="qv-home-link" href="https://quvive.com/plans.html" data-exit>Your QuVive Plan</a></span>
   </div>
 </header>
 <div class="wrap">
@@ -288,6 +301,10 @@
   <a href="picker.html" class="btn-secondary">&larr; Change Language</a>
 </div>
 
+
+<footer class="qv-footer">
+  <a href="https://quvive.com/instruments.html" data-exit>&larr; All Instruments</a><span class="qv-sep">&middot;</span><a href="https://quvive.com/plans.html" data-exit>Your QuVive Plan</a><span class="qv-sep">&middot;</span><a href="https://quvive.com" data-exit>QuVive Home</a>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -481,6 +498,19 @@
     showTrialStatus(left);
     if (left === 0) { window.ldExhausted = true; startBtn.innerHTML = "See Subscriber Plans &nbsp;&rarr;"; }
   })();
+</script>
+<script>
+// Leaving while a lesson is loading or under way asks first.
+document.addEventListener("click", function (e) {
+  var a = e.target.closest ? e.target.closest("a[data-exit]") : null;
+  if (!a) return;
+  var lc = document.getElementById("lessonContent");
+  if (!lc) return;
+  var cs = document.getElementById("completeState"), es = document.getElementById("errorState"), ls = document.getElementById("loadingState");
+  var shown = function (el) { return el && el.style.display && el.style.display !== "none"; };
+  var inLesson = (ls && ls.style.display !== "none" && !shown(cs) && !shown(es)) || shown(lc);
+  if (inLesson && !confirm("Your lesson is not finished. Leave anyway?")) e.preventDefault();
+});
 </script>
 </body>
 </html>
